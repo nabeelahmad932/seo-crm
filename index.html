@@ -540,8 +540,17 @@ async function renderAudits(view) {
          <label><input type="checkbox" id="toolCrm" checked> CRM Audit</label>
          <label><input type="checkbox" id="toolPagespeed" checked> PageSpeed</label>
          <label><input type="checkbox" id="toolPagerank" checked> Open PageRank</label>
+         <label><input type="checkbox" class="extTool" value="seositecheckup"> SEO Site Checkup</label>
+         <label><input type="checkbox" class="extTool" value="semrush"> SEMrush</label>
+         <label><input type="checkbox" class="extTool" value="ahrefs"> Ahrefs</label>
+         <label><input type="checkbox" class="extTool" value="gtmetrix"> GTmetrix</label>
+         <label><input type="checkbox" class="extTool" value="neilpatel"> Neil Patel</label>
+         <label><input type="checkbox" class="extTool" value="technicalseo"> TechnicalSEO</label>
+         <label><input type="checkbox" class="extTool" value="gsc"> GSC</label>
+         <label><input type="checkbox" class="extTool" value="bing"> Bing</label>
+         <label><input type="checkbox" class="extTool" value="ahrefsfree"> Ahrefs Free</label>
        </div>
-       <p class="note">Selected tools ki report ek sath banegi, phir Download PDF. SEMrush/Ahrefs paid hain, un ki PDF CRM ke andar nahi aa sakti, neeche button se un ki site khulegi.</p>
+       <p class="note">Tick karo, Audit Now dabao: CRM report + PDF yahin banegi, baqi selected tools site ke sath nayi tab mein khul jayenge. SEMrush/Ahrefs paid hain, un ki report un ki site par login se milegi.</p>
        <p class="note">Checks: HTTP status, HTTPS, title, meta description, H1/H2, canonical, noindex,
        Open Graph, schema, image alt text, internal/external links, word count, mobile viewport,
        robots.txt, sitemap.xml, llms.txt. Issues are grouped SEO / Content / Development / Design / Technical.</p>
@@ -604,6 +613,7 @@ async function runAudit() {
     const data = await api("POST", "/api/audit", { project_id: pid || null, url, tools });
     document.getElementById("auditResult").innerHTML = auditReportHtml(data);
     toast("Audit saved. Score " + data.score + "/100");
+    document.querySelectorAll(".extTool:checked").forEach(cb => openAuditTool(cb.value));
   } catch (e) { toast(e.message, true); }
   btn.disabled = false; btn.textContent = "Audit Now";
 }
