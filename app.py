@@ -26,7 +26,7 @@ DB_PATH = os.path.join(BASE_DIR, "seo_crm.db")
 INDEX_PATH = os.path.join(BASE_DIR, "index.html")
 HOST = "127.0.0.1"
 PORT = 8787
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 USER_AGENT = "Mozilla/5.0 (compatible; SEO-CRM-Audit/1.0)"
 # Auto-update may ONLY replace these files. seo_crm.db (all user data)
 # is never touched by an update.

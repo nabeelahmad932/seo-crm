@@ -537,6 +537,18 @@ async function renderAudits(view) {
        robots.txt, sitemap.xml, llms.txt. Issues are grouped SEO / Content / Development / Design / Technical.</p>
        <div id="auditResult" style="margin-top:16px"></div>
      </div>
+     <div class="panel"><h3>External audit tools</h3>
+       <p class="note">Select project / enter URL above, then open any tool. It opens with your site URL filled where the tool allows. SEMrush and Ahrefs need their account login.</p>
+       <div class="toolbar">
+         <button class="btn secondary" onclick="openAuditTool('seositecheckup')">SEO Site Checkup</button>
+         <button class="btn secondary" onclick="openAuditTool('semrush')">SEMrush Audit</button>
+         <button class="btn secondary" onclick="openAuditTool('ahrefs')">Ahrefs Audit</button>
+         <button class="btn secondary" onclick="openAuditTool('pagespeed')">PageSpeed</button>
+         <button class="btn secondary" onclick="openAuditTool('gtmetrix')">GTmetrix</button>
+         <button class="btn secondary" onclick="openAuditTool('neilpatel')">Neil Patel Analyzer</button>
+         <button class="btn secondary" onclick="openAuditTool('technicalseo')">TechnicalSEO Tools</button>
+       </div>
+     </div>
      <div class="panel"><h3>Saved audits</h3>
        <table><tr><th>Date</th><th>Project</th><th>URL</th><th>Score</th><th>Tasks created</th><th>Actions</th></tr>
        ${rows}</table></div>`;
@@ -548,6 +560,21 @@ function auditUrlFromProject(pid) {
   if (p && p.website) document.getElementById("auditUrl").value = p.website;
 }
 function runAuditFor(pid) { auditProjectId = String(pid); setView("audits"); }
+function openAuditTool(tool) {
+  const url = (document.getElementById("auditUrl").value || "").trim();
+  if (!url) { toast("Select project or enter URL first", true); return; }
+  const enc = encodeURIComponent(url);
+  const links = {
+    seositecheckup: "https://seositecheckup.com/seo-audit?url=" + enc,
+    semrush: "https://www.semrush.com/siteaudit/",
+    ahrefs: "https://ahrefs.com/site-audit",
+    pagespeed: "https://pagespeed.web.dev/analysis?url=" + enc,
+    gtmetrix: "https://gtmetrix.com/?url=" + enc,
+    neilpatel: "https://neilpatel.com/seo-analyzer/?url=" + enc,
+    technicalseo: "https://technicalseo.com/tools/"
+  };
+  window.open(links[tool], "_blank");
+}
 async function runAudit() {
   const url = document.getElementById("auditUrl").value.trim();
   const pid = document.getElementById("auditProject").value;

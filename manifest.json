@@ -1,1 +1,22 @@
-{"files":{"README.txt":{"sha256":"97613f29e48e93b13beb15d63b987c9cfb411527fe96ec77f91ea54af549d4b5","url":"https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/README.txt"},"START-CRM.bat":{"sha256":"67c7cffb67efd5e2bd0081cddc6679369c6f955c0baff17d75aed11675ed812e","url":"https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/START-CRM.bat"},"app.py":{"sha256":"9da8a9cabfea19df2838392397b33f9b7297f8a19b03e274c77819e3f003f066","url":"https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/app.py"},"index.html":{"sha256":"beacf287d108a751a32e255052e015e0e38ed2584cc5bb7bc6645e96a70eea15","url":"https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/index.html"}},"notes":"Site platform option (WordPress / Shopify / Wix / Other) added to projects.","version":"1.2.0"}
+{
+  "version": "1.3.0",
+  "notes": "External audit tools added: SEO Site Checkup, SEMrush, Ahrefs, PageSpeed, GTmetrix, Neil Patel, TechnicalSEO.",
+  "files": {
+    "app.py": {
+      "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/app.py",
+      "sha256": "2fed0fb9d8bf7343f99361f47466dd24341a401abd10e4f9e1439db13e7bdf64"
+    },
+    "index.html": {
+      "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/index.html",
+      "sha256": "dc038d5b3b5c4fa33c943a7bb319115be3b2c1b76da71cd582f7be28e4ef7670"
+    },
+    "README.txt": {
+      "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/README.txt",
+      "sha256": "97613f29e48e93b13beb15d63b987c9cfb411527fe96ec77f91ea54af549d4b5"
+    },
+    "START-CRM.bat": {
+      "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/START-CRM.bat",
+      "sha256": "67c7cffb67efd5e2bd0081cddc6679369c6f955c0baff17d75aed11675ed812e"
+    }
+  }
+}
