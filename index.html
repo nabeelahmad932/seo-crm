@@ -359,7 +359,7 @@ async function projectDetail(id) {
     : `<p class="empty">${empty}</p>`;
   view.innerHTML = pageHead(p.name, (p.client || "") + "  ·  " + (p.website || "")) +
     `<div class="toolbar"><button class="btn secondary" onclick="setView('projects')">&larr; All projects</button>
-       <button class="btn" onclick="runAuditFor(${p.id})">Run site audit</button>
+       <button class="btn" onclick="runAuditFor(${p.id})">Audit Now</button>
        <button class="btn secondary" onclick="editProject(${p.id})">Edit project</button></div>
      <div class="grid2">
        <div class="panel"><h3>All Project Details</h3><dl class="kv">
@@ -530,7 +530,7 @@ async function renderAudits(view) {
          <select id="auditProject" onchange="auditUrlFromProject(this.value)">
            <option value="">— Select project —</option>${projectOptions(auditProjectId)}</select>
          <input id="auditUrl" placeholder="https://example.com" style="flex:1;min-width:240px">
-         <button class="btn" id="auditBtn" onclick="runAudit()">Run audit</button>
+         <button class="btn" id="auditBtn" onclick="runAudit()">Audit Now</button>
        </div>
        <p class="note">Checks: HTTP status, HTTPS, title, meta description, H1/H2, canonical, noindex,
        Open Graph, schema, image alt text, internal/external links, word count, mobile viewport,
@@ -586,7 +586,7 @@ async function runAudit() {
     document.getElementById("auditResult").innerHTML = auditReportHtml(data);
     toast("Audit saved. Score " + data.score + "/100");
   } catch (e) { toast(e.message, true); }
-  btn.disabled = false; btn.textContent = "Run audit";
+  btn.disabled = false; btn.textContent = "Audit Now";
 }
 function auditReportHtml(a) {
   const c = a.checks || {};
@@ -606,6 +606,7 @@ function auditReportHtml(a) {
         <div class="toolbar" style="margin-top:14px">
           <select id="auditAssignee"><option value="">Assign tasks to...</option>${teamOptions("")}</select>
           <button class="btn" onclick="createTasksFromAudit(${a.id})">Create tasks from issues</button>
+          <button class="btn secondary" onclick="downloadAuditPdf(${a.id})">Download PDF</button>
         </div></div>
       <div><dl class="kv">
         <dt>HTTP status</dt><dd>${esc(c.http_status)} ${c.https ? "(HTTPS)" : "(not HTTPS)"}</dd>
@@ -637,6 +638,16 @@ function setViewSilent(v) {
   currentView = v;
   document.querySelectorAll("#nav button").forEach(b =>
     b.classList.toggle("active", b.dataset.view === v));
+}
+async function downloadAuditPdf(id) {
+  const a = await api("GET", "/api/audits/" + id);
+  const w = window.open("", "_blank");
+  w.document.write("<html><head><title>Audit Report - " + esc(a.url) + "</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#111}h1{font-size:22px}.score{font-size:48px;font-weight:bold}dl{display:grid;grid-template-columns:220px 1fr;gap:6px}dt{font-weight:bold}.issue{border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0}</style></head><body>");
+  w.document.write("<h1>SEO Audit Report</h1><p>" + esc(a.url) + " &middot; " + esc(a.created_at) + "</p>");
+  w.document.write(auditReportHtml(a));
+  w.document.write("</body></html>");
+  w.document.close();
+  setTimeout(() => w.print(), 400);
 }
 async function createTasksFromAudit(id) {
   const sel = document.getElementById("auditAssignee");

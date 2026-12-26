@@ -1,14 +1,14 @@
 {
-  "version": "1.3.0",
-  "notes": "External audit tools added: SEO Site Checkup, SEMrush, Ahrefs, PageSpeed, GTmetrix, Neil Patel, TechnicalSEO.",
+  "version": "1.4.0",
+  "notes": "Audit Now button, external audit tools, Download PDF report.",
   "files": {
     "app.py": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/app.py",
-      "sha256": "2fed0fb9d8bf7343f99361f47466dd24341a401abd10e4f9e1439db13e7bdf64"
+      "sha256": "27ffd7946334fd077a4524012c94f6b9dcf2bc48e6636161b1f1edc7a814d6c4"
     },
     "index.html": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/index.html",
-      "sha256": "dc038d5b3b5c4fa33c943a7bb319115be3b2c1b76da71cd582f7be28e4ef7670"
+      "sha256": "3a917bcb6c07bffd4505e512f908bdcee780aa83ee2b7d44524d1f9ad31dfd59"
     },
     "README.txt": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/README.txt",
