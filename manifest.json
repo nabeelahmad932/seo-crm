@@ -1,14 +1,14 @@
 {
-  "version": "1.6.0",
-  "notes": "Tool select checkboxes: CRM Audit, PageSpeed, Open PageRank. One Audit Now, one PDF.",
+  "version": "1.7.0",
+  "notes": "Professional front design + tool select audit + PDF.",
   "files": {
     "app.py": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/app.py",
-      "sha256": "f13540c5709f76e1ed91fdd200d2f9db59295e718d5706f61b820749426d14c0"
+      "sha256": "7a485bbc03b02da66901c2d0e46c3901f9ece97d3a88bf74de13df8894c234cf"
     },
     "index.html": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/index.html",
-      "sha256": "5cbec399f6971123935094bdc0235eabdbb6ced836033a29cfbd1c85cc4fa58d"
+      "sha256": "2e059238deef09512dedd3d072eba755805a8460e72936acae514c4af65076fb"
     },
     "README.txt": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/README.txt",
