@@ -1,14 +1,14 @@
 {
-  "version": "1.5.0",
-  "notes": "PageSpeed + Open PageRank in Audit Now, Bing/GSC/Ahrefs free tools, PDF report.",
+  "version": "1.6.0",
+  "notes": "Tool select checkboxes: CRM Audit, PageSpeed, Open PageRank. One Audit Now, one PDF.",
   "files": {
     "app.py": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/app.py",
-      "sha256": "4f64518c2207419c52c3687be53a7b4c13d262c123c5eeb3d2747a0f9e726154"
+      "sha256": "f13540c5709f76e1ed91fdd200d2f9db59295e718d5706f61b820749426d14c0"
     },
     "index.html": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/index.html",
-      "sha256": "650b02b025d196ce552dcd4dd52e5234febf9b440c37f7c489080727572217b4"
+      "sha256": "5cbec399f6971123935094bdc0235eabdbb6ced836033a29cfbd1c85cc4fa58d"
     },
     "README.txt": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/README.txt",

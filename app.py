@@ -26,7 +26,7 @@ DB_PATH = os.path.join(BASE_DIR, "seo_crm.db")
 INDEX_PATH = os.path.join(BASE_DIR, "index.html")
 HOST = "127.0.0.1"
 PORT = 8787
-APP_VERSION = "1.5.0"
+APP_VERSION = "1.6.0"
 USER_AGENT = "Mozilla/5.0 (compatible; SEO-CRM-Audit/1.0)"
 # Auto-update may ONLY replace these files. seo_crm.db (all user data)
 # is never touched by an update.
@@ -1022,8 +1022,11 @@ class Handler(BaseHTTPRequestHandler):
         if not url:
             return self.error("Website URL is required")
         score, checks, issues = run_audit(url)
-        checks["pagespeed_score"] = self.pagespeed_score(conn, url)
-        checks["open_pagerank"] = self.open_pagerank(conn, url)
+        tools = body.get("tools") or ["pagespeed", "pagerank"]
+        checks["pagespeed_score"] = (self.pagespeed_score(conn, url)
+                                     if "pagespeed" in tools else "Not selected")
+        checks["open_pagerank"] = (self.open_pagerank(conn, url)
+                                   if "pagerank" in tools else "Not selected")
         cur = conn.execute(
             "INSERT INTO audits (project_id, url, score, checks, issues) "
             "VALUES (?, ?, ?, ?, ?)",

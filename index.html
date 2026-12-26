@@ -532,6 +532,13 @@ async function renderAudits(view) {
          <input id="auditUrl" placeholder="https://example.com" style="flex:1;min-width:240px">
          <button class="btn" id="auditBtn" onclick="runAudit()">Audit Now</button>
        </div>
+       <div class="toolbar" style="margin-top:10px">
+         <strong>Tools select karo:</strong>
+         <label><input type="checkbox" id="toolCrm" checked> CRM Audit</label>
+         <label><input type="checkbox" id="toolPagespeed" checked> PageSpeed</label>
+         <label><input type="checkbox" id="toolPagerank" checked> Open PageRank</label>
+       </div>
+       <p class="note">Selected tools ki report ek sath banegi, phir Download PDF. SEMrush/Ahrefs paid hain, un ki PDF CRM ke andar nahi aa sakti, neeche button se un ki site khulegi.</p>
        <p class="note">Checks: HTTP status, HTTPS, title, meta description, H1/H2, canonical, noindex,
        Open Graph, schema, image alt text, internal/external links, word count, mobile viewport,
        robots.txt, sitemap.xml, llms.txt. Issues are grouped SEO / Content / Development / Design / Technical.</p>
@@ -588,7 +595,10 @@ async function runAudit() {
   const btn = document.getElementById("auditBtn");
   btn.disabled = true; btn.textContent = "Auditing... please wait";
   try {
-    const data = await api("POST", "/api/audit", { project_id: pid || null, url });
+    const tools = [];
+    if (document.getElementById("toolPagespeed").checked) tools.push("pagespeed");
+    if (document.getElementById("toolPagerank").checked) tools.push("pagerank");
+    const data = await api("POST", "/api/audit", { project_id: pid || null, url, tools });
     document.getElementById("auditResult").innerHTML = auditReportHtml(data);
     toast("Audit saved. Score " + data.score + "/100");
   } catch (e) { toast(e.message, true); }
