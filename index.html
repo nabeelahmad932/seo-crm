@@ -547,6 +547,9 @@ async function renderAudits(view) {
          <button class="btn secondary" onclick="openAuditTool('gtmetrix')">GTmetrix</button>
          <button class="btn secondary" onclick="openAuditTool('neilpatel')">Neil Patel Analyzer</button>
          <button class="btn secondary" onclick="openAuditTool('technicalseo')">TechnicalSEO Tools</button>
+         <button class="btn secondary" onclick="openAuditTool('gsc')">Google Search Console</button>
+         <button class="btn secondary" onclick="openAuditTool('bing')">Bing Webmaster</button>
+         <button class="btn secondary" onclick="openAuditTool('ahrefsfree')">Ahrefs Webmaster (free)</button>
        </div>
      </div>
      <div class="panel"><h3>Saved audits</h3>
@@ -571,7 +574,10 @@ function openAuditTool(tool) {
     pagespeed: "https://pagespeed.web.dev/analysis?url=" + enc,
     gtmetrix: "https://gtmetrix.com/?url=" + enc,
     neilpatel: "https://neilpatel.com/seo-analyzer/?url=" + enc,
-    technicalseo: "https://technicalseo.com/tools/"
+    technicalseo: "https://technicalseo.com/tools/",
+    gsc: "https://search.google.com/search-console",
+    bing: "https://www.bing.com/webmasters",
+    ahrefsfree: "https://ahrefs.com/webmaster-tools"
   };
   window.open(links[tool], "_blank");
 }
@@ -622,6 +628,8 @@ function auditReportHtml(a) {
         <dt>robots.txt</dt><dd>HTTP ${esc(c.robots_txt_status)}${c.robots_txt_has_sitemap ? ", sitemap declared" : ""}</dd>
         <dt>sitemap.xml</dt><dd>HTTP ${esc(c.sitemap_status)}, ${esc(c.sitemap_url_count)} URLs</dd>
         <dt>llms.txt</dt><dd>HTTP ${esc(c.llms_txt_status)}</dd>
+        <dt>PageSpeed (mobile)</dt><dd>${esc(c.pagespeed_score ?? "-")}</dd>
+        <dt>Open PageRank</dt><dd>${esc(c.open_pagerank ?? "-")}</dd>
       </dl></div>
     </div>${issuesHtml}`;
 }
@@ -915,6 +923,10 @@ async function renderSettings(view) {
       <div class="panel"><h3>API keys</h3>
         ${keyField("pagespeed_api_key", "PageSpeed Insights API key",
           "Free from Google Cloud Console. Used by the speed test below.")}
+        ${keyField("openpagerank_api_key", "Open PageRank API key (free)",
+          "Free from openpagerank.com. Domain authority score in Audit Now report.")}
+        ${keyField("bing_api_key", "Bing Webmaster API key (free)",
+          "Free from Bing Webmaster Tools. Backlink/index data.")}
         ${keyField("ahrefs_api_key", "Ahrefs API key",
           "For backlink/keyword data. Free Ahrefs plan has very limited API data.")}
         ${keyField("google_ads_developer_token", "Google Ads developer token (Keyword Planner)",
@@ -976,7 +988,7 @@ async function renderSettings(view) {
 }
 async function saveSettings() {
   const body = {};
-  ["pagespeed_api_key", "ahrefs_api_key", "google_ads_developer_token",
+  ["pagespeed_api_key", "ahrefs_api_key", "openpagerank_api_key", "bing_api_key", "google_ads_developer_token",
    "google_ads_customer_id"].forEach(k => {
     const v = document.getElementById("set_" + k).value.trim();
     if (v) body[k] = v;

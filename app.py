@@ -26,7 +26,7 @@ DB_PATH = os.path.join(BASE_DIR, "seo_crm.db")
 INDEX_PATH = os.path.join(BASE_DIR, "index.html")
 HOST = "127.0.0.1"
 PORT = 8787
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.5.0"
 USER_AGENT = "Mozilla/5.0 (compatible; SEO-CRM-Audit/1.0)"
 # Auto-update may ONLY replace these files. seo_crm.db (all user data)
 # is never touched by an update.
@@ -177,7 +177,7 @@ REQUIRED = {
     "projects": "name", "team": "name", "tasks": "title",
     "keywords": "keyword", "backlinks": "source_url", "content": "title",
 }
-SETTING_KEYS = ["pagespeed_api_key", "ahrefs_api_key",
+SETTING_KEYS = ["pagespeed_api_key", "ahrefs_api_key", "openpagerank_api_key", "bing_api_key",
                 "google_ads_developer_token", "google_ads_customer_id"]
 # Plain (non-secret) settings: shown as-is in the UI, not masked.
 PLAIN_SETTING_KEYS = ["update_manifest_url"]
@@ -1022,6 +1022,8 @@ class Handler(BaseHTTPRequestHandler):
         if not url:
             return self.error("Website URL is required")
         score, checks, issues = run_audit(url)
+        checks["pagespeed_score"] = self.pagespeed_score(conn, url)
+        checks["open_pagerank"] = self.open_pagerank(conn, url)
         cur = conn.execute(
             "INSERT INTO audits (project_id, url, score, checks, issues) "
             "VALUES (?, ?, ?, ?, ?)",
@@ -1035,6 +1037,41 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json({"ok": True, "data": {
             "id": audit_id, "project_id": project_id, "url": url, "score": score,
             "checks": checks, "issues": issues}})
+
+    def pagespeed_score(self, conn, url):
+        key = self.get_setting(conn, "pagespeed_api_key")
+        if not key:
+            return "API key not set (Settings)"
+        try:
+            api_url = ("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?"
+                       + urllib.parse.urlencode({"url": url, "key": key,
+                                                 "strategy": "mobile",
+                                                 "category": "performance"}))
+            req = urllib.request.Request(api_url, headers={"User-Agent": "SEO-CRM"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8", "ignore"))
+            score = data["lighthouseResult"]["categories"]["performance"]["score"]
+            return int(round(score * 100))
+        except Exception as exc:
+            return "PageSpeed error: %s" % exc
+
+    def open_pagerank(self, conn, url):
+        key = self.get_setting(conn, "openpagerank_api_key")
+        if not key:
+            return "API key not set (Settings)"
+        try:
+            domain = urllib.parse.urlparse(
+                url if "://" in url else "https://" + url).netloc
+            api_url = ("https://openpagerank.com/api/v1.0/getPageRank?domains[]="
+                       + urllib.parse.quote(domain))
+            req = urllib.request.Request(api_url, headers={
+                "User-Agent": "SEO-CRM", "API-OPR": key})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8", "ignore"))
+            row = (data.get("response") or [{}])[0]
+            return row.get("page_rank_decimal", row.get("page_rank_integer", "-"))
+        except Exception as exc:
+            return "Open PageRank error: %s" % exc
 
     def audits_api(self, conn, method, parts, query):
         if method == "GET" and len(parts) == 1:
