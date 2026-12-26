@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO CRM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f3f5f4; color: #1f2937; display: flex; min-height: 100vh; }
+  .sidebar { width: 220px; background: #0f2e1f; color: #d1fae5; flex-shrink: 0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .logo { padding: 20px 18px 14px; font-size: 22px; font-weight: 700; color: #fff; }
+  .logo small { display: block; font-size: 11px; font-weight: 400; color: #6ee7b7; margin-top: 2px; }
+  .nav { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .nav button { background: none; border: none; color: #d1fae5; text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+  .nav button:hover { background: #1a4530; }
+  .nav button.active { background: #16a34a; color: #fff; font-weight: 600; }
+  .side-foot { margin-top: auto; padding: 14px 18px; font-size: 11px; color: #6ee7b7; }
+  main { flex: 1; padding: 24px 28px; max-width: 1250px; }
+  h1.page { font-size: 24px; margin-bottom: 4px; }
+  .sub { color: #6b7280; font-size: 13px; margin-bottom: 18px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+  .card .num { font-size: 28px; font-weight: 700; color: #14532d; }
+  .card .lbl { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .card.warn .num { color: #b91c1c; }
+  .panel { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.07); margin-bottom: 18px; }
+  .panel h3 { font-size: 16px; margin-bottom: 12px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .toolbar .spacer { flex: 1; }
+  button.btn { background: #16a34a; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; }
+  button.btn:hover { background: #15803d; }
+  button.btn.secondary { background: #e5e7eb; color: #1f2937; }
+  button.btn.secondary:hover { background: #d1d5db; }
+  button.btn.small { padding: 5px 10px; font-size: 12px; }
+  button.btn.danger { background: #fee2e2; color: #b91c1c; }
+  button.btn.danger:hover { background: #fecaca; }
+  button.link { background: none; border: none; color: #15803d; cursor: pointer; font-size: 14px; font-weight: 600; padding: 0; }
+  input, select, textarea { padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; }
+  textarea { width: 100%; min-height: 90px; resize: vertical; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding: 8px; border-bottom: 2px solid #e5e7eb; }
+  td { padding: 9px 8px; border-bottom: 1px solid #eef0ee; vertical-align: top; }
+  tr:hover td { background: #f9faf9; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #374151; }
+  .badge.green { background: #dcfce7; color: #166534; }
+  .badge.red { background: #fee2e2; color: #991b1b; }
+  .badge.amber { background: #fef3c7; color: #92400e; }
+  .badge.blue { background: #dbeafe; color: #1e40af; }
+  .badge.gray { background: #e5e7eb; color: #4b5563; }
+  .empty { color: #9ca3af; padding: 22px; text-align: center; font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } .sidebar { width: 64px; } .nav button span, .logo small, .side-foot { display: none; } }
+  .score { font-size: 44px; font-weight: 800; }
+  .issue { border-left: 4px solid #d1d5db; padding: 10px 14px; margin-bottom: 10px; background: #fafafa; border-radius: 0 8px 8px 0; }
+  .issue.High { border-color: #dc2626; } .issue.Medium { border-color: #f59e0b; } .issue.Low { border-color: #3b82f6; }
+  .issue .t { font-weight: 700; font-size: 14px; }
+  .issue .d { font-size: 13px; color: #4b5563; margin-top: 2px; word-break: break-word; }
+  .issue .f { font-size: 13px; color: #166534; margin-top: 2px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 50; overflow-y: auto; }
+  .modal { background: #fff; border-radius: 14px; width: 560px; max-width: 100%; padding: 22px; }
+  .modal h3 { margin-bottom: 16px; font-size: 18px; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+  .field input, .field select, .field textarea { width: 100%; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .toast { position: fixed; bottom: 22px; right: 22px; background: #14532d; color: #fff; padding: 13px 18px; border-radius: 10px; font-size: 14px; display: none; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,.25); max-width: 420px; }
+  .toast.err { background: #b91c1c; }
+  .note { font-size: 13px; color: #6b7280; line-height: 1.55; }
+  .kv { display: grid; grid-template-columns: 190px 1fr; gap: 7px 14px; font-size: 14px; }
+  .kv dt { color: #6b7280; } .kv dd { font-weight: 600; word-break: break-word; }
+  .form-section { font-size: 15px; font-weight: 700; color: #14532d; border-bottom: 2px solid #dcfce7; padding-bottom: 6px; margin: 20px 0 14px; }
+  .form-section:first-child { margin-top: 0; }
+  .pw-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  a { color: #15803d; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">SEO CRM<small>localhost:8787 &middot; manual CRM</small></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot">Data saved on this PC<br>in seo_crm.db<br><span id="appVersion">Version ...</span></div>
+</aside>
+<main id="view"></main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const VIEWS = [
+  ["dashboard", "Dashboard"], ["projects", "Projects"], ["tasks", "Tasks"],
+  ["audits", "Audits"], ["keywords", "Keywords"], ["backlinks", "Backlinks"],
+  ["content", "Content"], ["reports", "Reports"], ["team", "Team"],
+  ["settings", "Settings"]
+];
+let currentView = "dashboard";
+let cache = { projects: [], team: [] };
+let modalSubmit = null;
+
+function esc(v) {
+  return String(v === null || v === undefined ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+async function api(method, path, body) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({ ok: false, error: "Bad server response" }));
+  if (!data.ok) throw new Error(data.error || "Request failed");
+  return data.data;
+}
+function toast(msg, isErr) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast" + (isErr ? " err" : "");
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 3600);
+}
+async function refreshCache() {
+  cache.projects = await api("GET", "/api/projects");
+  cache.team = await api("GET", "/api/team");
+}
+function projectOptions(selected, allowNone) {
+  let h = allowNone ? '<option value="">— None —</option>' : "";
+  h += cache.projects.map(p =>
+    `<option value="${p.id}" ${String(selected) === String(p.id) ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  return h;
+}
+function teamOptions(selected, allowNone) {
+  let h = allowNone ? '<option value="">— Unassigned —</option>' : "";
+  h += cache.team.map(m =>
+    `<option value="${m.id}" ${String(selected) === String(m.id) ? "selected" : ""}>${esc(m.name)} (${esc(m.role)})</option>`).join("");
+  return h;
+}
+function badge(text) {
+  const map = { Active: "green", Done: "green", Live: "green", Published: "green",
+    Pending: "amber", "In Progress": "blue", Review: "amber", Writing: "blue",
+    High: "red", Removed: "red", Paused: "gray", Completed: "blue", Idea: "gray" };
+  return `<span class="badge ${map[text] || "gray"}">${esc(text || "-")}</span>`;
+}
+function openForm(title, fields, values, onSubmit) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = fields.map(f => {
+    if (f.section) return `<div class="form-section">${esc(f.section)}</div>`;
+    if (f.note) return `<p class="note" style="margin:2px 0 8px">${esc(f.note)}</p>`;
+    const v = values[f.name] !== undefined && values[f.name] !== null ? values[f.name] : "";
+    let input;
+    if (f.type === "select") {
+      input = `<select id="f_${f.name}">` + f.options.map(o => {
+        const val = Array.isArray(o) ? o[0] : o, lbl = Array.isArray(o) ? o[1] : o;
+        return `<option value="${esc(val)}" ${String(v) === String(val) ? "selected" : ""}>${esc(lbl)}</option>`;
+      }).join("") + "</select>";
+    } else if (f.type === "project") {
+      input = `<select id="f_${f.name}">${projectOptions(v, true)}</select>`;
+    } else if (f.type === "team") {
+      input = `<select id="f_${f.name}">${teamOptions(v, true)}</select>`;
+    } else if (f.type === "textarea") {
+      input = `<textarea id="f_${f.name}">${esc(v)}</textarea>`;
+    } else {
+      input = `<input id="f_${f.name}" type="${f.type || "text"}" value="${esc(v)}" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""}>`;
+    }
+    return `<div class="field"><label>${esc(f.label)}${f.required ? " *" : ""}</label>${input}</div>`;
+  }).join("");
+  modalSubmit = async () => {
+    const out = {};
+    for (const f of fields) {
+      if (f.section || f.note) continue;
+      const raw = document.getElementById("f_" + f.name).value;
+      out[f.name] = f.type === "password" ? raw : raw.trim();
+      if (f.required && !out[f.name]) { toast(f.label + " is required", true); return; }
+    }
+    await onSubmit(out);
+    closeModal();
+  };
+  document.getElementById("modalBg").style.display = "flex";
+}
+function closeModal() { document.getElementById("modalBg").style.display = "none"; }
+document.getElementById("modalSave").onclick = async () => {
+  try { if (modalSubmit) await modalSubmit(); }
+  catch (e) { toast(e.message, true); }
+};
+document.getElementById("modalBg").addEventListener("click", e => {
+  if (e.target.id === "modalBg") closeModal();
+});
+async function confirmDelete(path, label, rerender) {
+  if (!confirm("Delete " + label + "? This cannot be undone.")) return;
+  try { await api("DELETE", path); toast("Deleted"); await refreshCache(); rerender(); }
+  catch (e) { toast(e.message, true); }
+}
+function setView(view) {
+  currentView = view;
+  document.querySelectorAll("#nav button").forEach(b =>
+    b.classList.toggle("active", b.dataset.view === view));
+  render();
+}
+document.getElementById("nav").innerHTML = VIEWS.map(([v, label]) =>
+  `<button data-view="${v}" onclick="setView('${v}')"><span>${label}</span></button>`).join("");
+function pageHead(title, sub) {
+  return `<h1 class="page">${esc(title)}</h1><p class="sub">${esc(sub)}</p>`;
+}
+async function render() {
+  const view = document.getElementById("view");
+  view.innerHTML = '<p class="note">Loading...</p>';
+  try {
+    await refreshCache();
+    const fn = { dashboard: renderDashboard, projects: renderProjects, tasks: renderTasks,
+      audits: renderAudits, keywords: renderKeywords, backlinks: renderBacklinks,
+      content: renderContent, reports: renderReports, team: renderTeam,
+      settings: renderSettings }[currentView];
+    await fn(view);
+  } catch (e) {
+    view.innerHTML = pageHead("Error", "") + `<div class="panel"><p class="note">${esc(e.message)}</p></div>`;
+  }
+}
+// ------------------------------------------------------------ Dashboard
+async function renderDashboard(view) {
+  const d = await api("GET", "/api/dashboard");
+  const taskRows = d.recent_tasks.length ? d.recent_tasks.map(t =>
+    `<tr><td>${esc(t.title)}</td><td>${esc(t.project_name || "-")}</td>
+     <td>${esc(t.assignee_name || "-")}</td><td>${badge(t.status)}</td>
+     <td>${esc(t.due_date || "-")}</td></tr>`).join("")
+    : '<tr><td colspan="5" class="empty">No tasks yet. Add a project, then create tasks.</td></tr>';
+  const updRows = d.recent_updates.length ? d.recent_updates.map(u =>
+    `<tr><td>${esc(u.created_at)}</td><td>${esc(u.project_name || "-")}</td>
+     <td>${badge(u.type)}</td><td>${esc(u.message)}</td></tr>`).join("")
+    : '<tr><td colspan="4" class="empty">No activity yet.</td></tr>';
+  const overdue = d.overdue_list.length ? `<div class="panel"><h3>Overdue tasks</h3>
+    <table><tr><th>Task</th><th>Project</th><th>Assigned</th><th>Due</th></tr>
+    ${d.overdue_list.map(t => `<tr><td>${esc(t.title)}</td><td>${esc(t.project_name || "-")}</td>
+      <td>${esc(t.assignee_name || "-")}</td><td style="color:#b91c1c;font-weight:700">${esc(t.due_date)}</td></tr>`).join("")}
+    </table></div>` : "";
+  view.innerHTML = pageHead("Dashboard", "All projects, tasks and SEO work in one place.") +
+    `<div class="cards">
+      <div class="card"><div class="num">${d.projects}</div><div class="lbl">Projects (${d.active_projects} active)</div></div>
+      <div class="card"><div class="num">${d.open_tasks}</div><div class="lbl">Open tasks</div></div>
+      <div class="card warn"><div class="num">${d.overdue_tasks}</div><div class="lbl">Overdue tasks</div></div>
+      <div class="card"><div class="num">${d.done_this_month}</div><div class="lbl">Tasks done this month</div></div>
+      <div class="card"><div class="num">${d.keywords}</div><div class="lbl">Keywords tracked</div></div>
+      <div class="card"><div class="num">${d.backlinks_live}</div><div class="lbl">Live backlinks</div></div>
+      <div class="card"><div class="num">${d.audits}</div><div class="lbl">Audits run</div></div>
+    </div>
+    <div class="panel"><h3>CRM version &amp; update</h3>
+      <p class="note">Current version: <strong>${esc(d.app_version || "-")}</strong>.
+      Nayi changes ke liye zip download nahi karni, bas update check karein.</p>
+      <div class="toolbar" style="margin-top:10px">
+        <button class="btn secondary" onclick="checkUpdate('dashUpdateResult')">Check for Update</button>
+        <button class="btn" id="dashApplyBtn" style="display:none" onclick="applyUpdate('dashUpdateResult')">Update lagao</button>
+      </div>
+      <div id="dashUpdateResult"></div>
+    </div>` + overdue +
+    `<div class="grid2">
+      <div class="panel"><h3>Recent tasks</h3><table>
+        <tr><th>Task</th><th>Project</th><th>Assigned</th><th>Status</th><th>Due</th></tr>${taskRows}</table></div>
+      <div class="panel"><h3>Recent activity</h3><table>
+        <tr><th>Date</th><th>Project</th><th>Type</th><th>Update</th></tr>${updRows}</table></div>
+    </div>`;
+}
+
+// ------------------------------------------------------------- Projects
+const PROJECT_FIELDS = [
+  { section: "All Project Details" },
+  { name: "name", label: "Project name", required: true },
+  { name: "seller_name", label: "Seller name" },
+  { name: "client", label: "Client name" },
+  { name: "site_name", label: "Site name" },
+  { name: "website", label: "Site URL", placeholder: "https://example.com" },
+  { name: "site_platform", label: "Site platform", type: "select",
+    options: ["WordPress", "Shopify", "Wix", "Squarespace", "Webflow",
+              "Custom HTML", "Laravel", "React / Next.js", "Other"] },
+  { name: "platform_other", label: "Platform name (agar Other select kiya)", placeholder: "e.g. Joomla, Magento, Blogger" },
+  { name: "start_date", label: "Start date", type: "date" },
+  { name: "end_date", label: "End date", type: "date" },
+  { name: "client_email", label: "Client email", type: "email", placeholder: "client@example.com" },
+  { name: "client_address", label: "Client address", type: "textarea" },
+  { section: "Site Login (WordPress / Other)" },
+  { note: "Login details har platform ke liye yahan bhar sakte hain, sirf WordPress ke liye nahi." },
+  { name: "wp_url", label: "Login link", placeholder: "https://example.com/wp-admin" },
+  { name: "wp_username", label: "ID / Username" },
+  { name: "wp_password", label: "Password", type: "password" },
+  { section: "SEO Settings" },
+  { name: "niche", label: "Niche" },
+  { name: "country", label: "Target country" },
+  { name: "status", label: "Status", type: "select", options: ["Active", "Paused", "Completed"] },
+  { name: "gsc_property", label: "Google Search Console property" },
+  { name: "ga4_property_id", label: "GA4 property ID" },
+  { name: "notes", label: "Notes", type: "textarea" }
+];
+async function renderProjects(view) {
+  const projects = await api("GET", "/api/projects");
+  const rows = projects.length ? projects.map(p =>
+    `<tr><td><button class="link" onclick="projectDetail(${p.id})">${esc(p.name)}</button></td>
+     <td>${esc(p.seller_name || "-")}</td>
+     <td>${esc(p.client || "-")}</td>
+     <td>${esc(p.site_name || "-")}${p.website ? `<br><a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>` : ""}</td>
+     <td>${badge(p.site_platform || "WordPress")}${p.site_platform === "Other" && p.platform_other ? `<br>${esc(p.platform_other)}` : ""}</td>
+     <td>${esc(p.start_date || "-")} &rarr; ${esc(p.end_date || "-")}</td>
+     <td>${badge(p.status)}</td>
+     <td><button class="btn secondary small" onclick="editProject(${p.id})">Edit</button>
+         <button class="btn danger small" onclick="confirmDelete('/api/projects/${p.id}','this project',render)">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="8" class="empty">No projects yet. Click "Add project".</td></tr>';
+  view.innerHTML = pageHead("Projects", "Every client website you work on.") +
+    `<div class="panel"><div class="toolbar">
+       <button class="btn" onclick="addProject()">+ Add project</button>
+       <div class="spacer"></div>
+       <a href="/api/export/projects.csv"><button class="btn secondary">Export CSV</button></a>
+     </div>
+     <table><tr><th>Project</th><th>Seller</th><th>Client</th><th>Site</th><th>Platform</th><th>Start &rarr; End</th><th>Status</th><th>Actions</th></tr>
+     ${rows}</table></div>`;
+}
+function addProject() {
+  openForm("Add project", PROJECT_FIELDS, { status: "Active", site_platform: "WordPress" }, async data => {
+    await api("POST", "/api/projects", data); toast("Project added"); render();
+  });
+}
+async function editProject(id) {
+  const p = await api("GET", "/api/projects/" + id);
+  openForm("Edit project", PROJECT_FIELDS, p, async data => {
+    await api("PUT", "/api/projects/" + id, data); toast("Project updated"); render();
+  });
+}
+let currentWpPassword = "";
+function toggleWpPassword(btn) {
+  const el = document.getElementById("wpPassValue");
+  if (!el) return;
+  const showing = el.dataset.showing === "1";
+  el.textContent = showing ? "••••••••" : currentWpPassword;
+  el.dataset.showing = showing ? "0" : "1";
+  btn.textContent = showing ? "Show" : "Hide";
+}
+async function copyWpPassword() {
+  if (!currentWpPassword) { toast("No password saved", true); return; }
+  try { await navigator.clipboard.writeText(currentWpPassword); toast("Password copied"); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = currentWpPassword; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+    toast("Password copied");
+  }
+}
+async function projectDetail(id) {
+  const view = document.getElementById("view");
+  view.innerHTML = '<p class="note">Loading...</p>';
+  const d = await api("GET", "/api/projects/" + id + "/detail");
+  const p = d.project;
+  currentWpPassword = p.wp_password || "";
+  const list = (items, cols, empty) => items.length
+    ? `<table><tr>${cols.map(c => `<th>${c[0]}</th>`).join("")}</tr>` +
+      items.map(it => `<tr>${cols.map(c => `<td>${c[1](it)}</td>`).join("")}</tr>`).join("") + "</table>"
+    : `<p class="empty">${empty}</p>`;
+  view.innerHTML = pageHead(p.name, (p.client || "") + "  ·  " + (p.website || "")) +
+    `<div class="toolbar"><button class="btn secondary" onclick="setView('projects')">&larr; All projects</button>
+       <button class="btn" onclick="runAuditFor(${p.id})">Run site audit</button>
+       <button class="btn secondary" onclick="editProject(${p.id})">Edit project</button></div>
+     <div class="grid2">
+       <div class="panel"><h3>All Project Details</h3><dl class="kv">
+         <dt>Project name</dt><dd>${esc(p.name || "-")}</dd>
+         <dt>Seller name</dt><dd>${esc(p.seller_name || "-")}</dd>
+         <dt>Client name</dt><dd>${esc(p.client || "-")}</dd>
+         <dt>Site name</dt><dd>${esc(p.site_name || "-")}</dd>
+         <dt>Site URL</dt><dd>${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>` : "-"}</dd>
+         <dt>Site platform</dt><dd>${badge(p.site_platform || "WordPress")}${p.site_platform === "Other" && p.platform_other ? " " + esc(p.platform_other) : ""}</dd>
+         <dt>Start date</dt><dd>${esc(p.start_date || "-")}</dd>
+         <dt>End date</dt><dd>${esc(p.end_date || "-")}</dd>
+         <dt>Client email</dt><dd>${p.client_email ? `<a href="mailto:${esc(p.client_email)}">${esc(p.client_email)}</a>` : "-"}</dd>
+         <dt>Client address</dt><dd>${esc(p.client_address || "-")}</dd>
+         <dt>Status</dt><dd>${badge(p.status)}</dd>
+         <dt>Niche</dt><dd>${esc(p.niche || "-")}</dd>
+         <dt>Country</dt><dd>${esc(p.country || "-")}</dd>
+         <dt>GSC property</dt><dd>${esc(p.gsc_property || "-")}</dd>
+         <dt>GA4 property ID</dt><dd>${esc(p.ga4_property_id || "-")}</dd>
+         <dt>Notes</dt><dd>${esc(p.notes || "-")}</dd></dl>
+         <h3 style="margin-top:20px">Site Login (WordPress / Other)</h3><dl class="kv">
+         <dt>Login link</dt><dd>${p.wp_url ? `<a href="${esc(p.wp_url)}" target="_blank" rel="noopener">${esc(p.wp_url)}</a>` : "-"}</dd>
+         <dt>ID / Username</dt><dd>${esc(p.wp_username || "-")}</dd>
+         <dt>Password</dt><dd>${p.wp_password ? `<span class="pw-row"><span id="wpPassValue" data-showing="0">••••••••</span><button class="btn secondary small" onclick="toggleWpPassword(this)">Show</button><button class="btn secondary small" onclick="copyWpPassword()">Copy</button></span>` : "-"}</dd></dl></div>
+       <div class="panel"><h3>Add update note</h3>
+         <textarea id="updText" placeholder="Write today's update for this project..."></textarea>
+         <div style="margin-top:10px"><button class="btn" onclick="addUpdate(${p.id})">Save update</button></div>
+         <h3 style="margin-top:20px">Activity / updates</h3>
+         ${list(d.updates, [["Date", u => esc(u.created_at)], ["Type", u => badge(u.type)],
+           ["Update", u => esc(u.message)]], "No updates yet.")}</div>
+     </div>
+     <div class="panel"><h3>Tasks</h3>
+       ${list(d.tasks, [["Task", t => esc(t.title)], ["Category", t => esc(t.category)],
+         ["Assigned", t => esc(t.assignee_name || "-")], ["Priority", t => badge(t.priority)],
+         ["Status", t => badge(t.status)], ["Due", t => esc(t.due_date || "-")]], "No tasks for this project.")}</div>
+     <div class="grid2">
+       <div class="panel"><h3>Audits</h3>
+         ${list(d.audits, [["Date", a => esc(a.created_at)], ["URL", a => esc(a.url)],
+           ["Score", a => "<strong>" + a.score + "/100</strong>"],
+           ["", a => `<button class="btn secondary small" onclick="viewAudit(${a.id})">View</button>`]], "No audits yet.")}</div>
+       <div class="panel"><h3>Monthly reports</h3>
+         ${list(d.reports, [["Month", r => esc(r.month)], ["GSC clicks", r => r.gsc_clicks],
+           ["GA4 users", r => r.ga4_users],
+           ["", r => `<a href="/api/reports/${r.id}/export"><button class="btn secondary small">Export</button></a>`]], "No reports yet.")}</div>
+     </div>
+     <div class="panel"><h3>Keywords (top by volume)</h3>
+       ${list(d.keywords, [["Keyword", k => esc(k.keyword)], ["Volume", k => k.volume],
+         ["Difficulty", k => esc(k.difficulty || "-")], ["Position", k => esc(k.position || "-")],
+         ["Cluster", k => esc(k.cluster || "-")]], "No keywords yet. Import from the Keywords page.")}</div>
+     <div class="panel"><h3>Backlinks</h3>
+       ${list(d.backlinks, [["Source", b => esc(b.source_url)], ["Anchor", b => esc(b.anchor || "-")],
+         ["Type", b => esc(b.type)], ["Status", b => badge(b.status)],
+         ["Indexed", b => esc(b.indexed)]], "No backlinks yet.")}</div>
+     <div class="panel"><h3>Content</h3>
+       ${list(d.content, [["Title", c => esc(c.title)], ["Keyword", c => esc(c.keyword || "-")],
+         ["Writer", c => esc(c.assignee_name || "-")], ["Status", c => badge(c.status)],
+         ["Publish date", c => esc(c.publish_date || "-")]], "No content planned yet.")}</div>`;
+}
+async function addUpdate(projectId) {
+  const text = document.getElementById("updText").value.trim();
+  if (!text) { toast("Write an update first", true); return; }
+  await api("POST", "/api/updates", { project_id: projectId, type: "Note", message: text });
+  toast("Update saved"); projectDetail(projectId);
+}
+
+// ---------------------------------------------------------------- Tasks
+const TASK_FIELDS = [
+  { name: "title", label: "Task title", required: true },
+  { name: "project_id", label: "Project", type: "project" },
+  { name: "assignee_id", label: "Assign to", type: "team" },
+  { name: "category", label: "Category", type: "select",
+    options: ["On-Page", "Off-Page", "Technical", "Content", "Development", "Design"] },
+  { name: "priority", label: "Priority", type: "select", options: ["High", "Medium", "Low"] },
+  { name: "status", label: "Status", type: "select",
+    options: ["Pending", "In Progress", "Review", "Done"] },
+  { name: "due_date", label: "Due date", type: "date" },
+  { name: "description", label: "Description", type: "textarea" }
+];
+let taskFilter = { status: "", assignee_id: "", project_id: "", category: "" };
+async function renderTasks(view) {
+  const qs = new URLSearchParams(Object.entries(taskFilter).filter(([, v]) => v)).toString();
+  const tasks = await api("GET", "/api/tasks" + (qs ? "?" + qs : ""));
+  const sel = (name, options, val) =>
+    `<select onchange="taskFilter.${name}=this.value;render()">` +
+    options.map(o => `<option value="${esc(o[0])}" ${String(val) === String(o[0]) ? "selected" : ""}>${esc(o[1])}</option>`).join("") + "</select>";
+  const rows = tasks.length ? tasks.map(t =>
+    `<tr><td><strong>${esc(t.title)}</strong>${t.description ? `<div class="note">${esc(t.description)}</div>` : ""}</td>
+     <td>${esc(t.project_name || "-")}</td><td>${esc(t.assignee_name || "-")}</td>
+     <td>${esc(t.category)}</td><td>${badge(t.priority)}</td>
+     <td><select onchange="quickTaskStatus(${t.id},this.value)">
+       ${["Pending", "In Progress", "Review", "Done"].map(s =>
+         `<option ${t.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+     <td>${esc(t.due_date || "-")}</td>
+     <td><button class="btn secondary small" onclick="editTask(${t.id})">Edit</button>
+         <button class="btn danger small" onclick="confirmDelete('/api/tasks/${t.id}','this task',render)">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="8" class="empty">No tasks found for this filter.</td></tr>';
+  view.innerHTML = pageHead("Tasks", "Assign work to the team and track it to Done.") +
+    `<div class="panel"><div class="toolbar">
+       <button class="btn" onclick="addTask()">+ Add task</button>
+       ${sel("status", [["", "All statuses"], ["Pending", "Pending"], ["In Progress", "In Progress"], ["Review", "Review"], ["Done", "Done"]], taskFilter.status)}
+       ${sel("category", [["", "All categories"], ["On-Page", "On-Page"], ["Off-Page", "Off-Page"], ["Technical", "Technical"], ["Content", "Content"], ["Development", "Development"], ["Design", "Design"]], taskFilter.category)}
+       <select onchange="taskFilter.project_id=this.value;render()"><option value="">All projects</option>${projectOptions(taskFilter.project_id)}</select>
+       <select onchange="taskFilter.assignee_id=this.value;render()"><option value="">All team members</option>${teamOptions(taskFilter.assignee_id)}</select>
+       <div class="spacer"></div>
+       <a href="/api/export/tasks.csv"><button class="btn secondary">Export CSV</button></a>
+     </div>
+     <table><tr><th>Task</th><th>Project</th><th>Assigned</th><th>Category</th><th>Priority</th><th>Status</th><th>Due</th><th>Actions</th></tr>
+     ${rows}</table></div>`;
+}
+function addTask() {
+  openForm("Add task", TASK_FIELDS, { category: "On-Page", priority: "Medium", status: "Pending" },
+    async data => { await api("POST", "/api/tasks", data); toast("Task added"); render(); });
+}
+async function editTask(id) {
+  const t = await api("GET", "/api/tasks/" + id);
+  openForm("Edit task", TASK_FIELDS, t, async data => {
+    await api("PUT", "/api/tasks/" + id, data); toast("Task updated"); render();
+  });
+}
+async function quickTaskStatus(id, status) {
+  try { await api("PUT", "/api/tasks/" + id, { status }); toast("Status: " + status); render(); }
+  catch (e) { toast(e.message, true); }
+}
+
+// ----------------------------------------------------------------- Team
+const TEAM_FIELDS = [
+  { name: "name", label: "Name", required: true },
+  { name: "role", label: "Role", type: "select",
+    options: ["SEO", "Content", "Development", "Design", "Manager"] },
+  { name: "email", label: "Email", type: "email" }
+];
+async function renderTeam(view) {
+  const team = await api("GET", "/api/team");
+  const rows = team.length ? team.map(m =>
+    `<tr><td><strong>${esc(m.name)}</strong></td><td>${badge(m.role)}</td><td>${esc(m.email || "-")}</td>
+     <td><button class="btn secondary small" onclick="editMember(${m.id})">Edit</button>
+         <button class="btn danger small" onclick="confirmDelete('/api/team/${m.id}','this team member',render)">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="4" class="empty">No team members yet. Add your SEO, content, development and design team.</td></tr>';
+  view.innerHTML = pageHead("Team", "People you assign tasks to.") +
+    `<div class="panel"><div class="toolbar"><button class="btn" onclick="addMember()">+ Add team member</button></div>
+     <table><tr><th>Name</th><th>Role</th><th>Email</th><th>Actions</th></tr>${rows}</table></div>`;
+}
+function addMember() {
+  openForm("Add team member", TEAM_FIELDS, { role: "SEO" }, async data => {
+    await api("POST", "/api/team", data); toast("Team member added"); render();
+  });
+}
+async function editMember(id) {
+  const m = await api("GET", "/api/team/" + id);
+  openForm("Edit team member", TEAM_FIELDS, m, async data => {
+    await api("PUT", "/api/team/" + id, data); toast("Updated"); render();
+  });
+}
+// --------------------------------------------------------------- Audits
+let auditProjectId = "";
+async function renderAudits(view) {
+  const audits = await api("GET", "/api/audits");
+  const rows = audits.length ? audits.map(a =>
+    `<tr><td>${esc(a.created_at)}</td><td>${esc(a.project_name || "-")}</td>
+     <td>${esc(a.url)}</td><td><strong>${a.score}/100</strong></td>
+     <td>${a.tasks_created ? badge("Done") : badge("Pending")}</td>
+     <td><button class="btn secondary small" onclick="viewAudit(${a.id})">View report</button>
+         <button class="btn danger small" onclick="confirmDelete('/api/audits/${a.id}','this audit',render)">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="6" class="empty">No audits yet. Run your first audit above.</td></tr>';
+  view.innerHTML = pageHead("Site Audits",
+    "Checks homepage, robots.txt, sitemap.xml and llms.txt. Report saves in CRM as a project update.") +
+    `<div class="panel"><h3>Run new audit</h3>
+       <div class="toolbar">
+         <select id="auditProject" onchange="auditUrlFromProject(this.value)">
+           <option value="">— Select project —</option>${projectOptions(auditProjectId)}</select>
+         <input id="auditUrl" placeholder="https://example.com" style="flex:1;min-width:240px">
+         <button class="btn" id="auditBtn" onclick="runAudit()">Run audit</button>
+       </div>
+       <p class="note">Checks: HTTP status, HTTPS, title, meta description, H1/H2, canonical, noindex,
+       Open Graph, schema, image alt text, internal/external links, word count, mobile viewport,
+       robots.txt, sitemap.xml, llms.txt. Issues are grouped SEO / Content / Development / Design / Technical.</p>
+       <div id="auditResult" style="margin-top:16px"></div>
+     </div>
+     <div class="panel"><h3>Saved audits</h3>
+       <table><tr><th>Date</th><th>Project</th><th>URL</th><th>Score</th><th>Tasks created</th><th>Actions</th></tr>
+       ${rows}</table></div>`;
+  if (auditProjectId) auditUrlFromProject(auditProjectId);
+}
+function auditUrlFromProject(pid) {
+  auditProjectId = pid;
+  const p = cache.projects.find(x => String(x.id) === String(pid));
+  if (p && p.website) document.getElementById("auditUrl").value = p.website;
+}
+function runAuditFor(pid) { auditProjectId = String(pid); setView("audits"); }
+async function runAudit() {
+  const url = document.getElementById("auditUrl").value.trim();
+  const pid = document.getElementById("auditProject").value;
+  if (!url) { toast("Enter a website URL first", true); return; }
+  const btn = document.getElementById("auditBtn");
+  btn.disabled = true; btn.textContent = "Auditing... please wait";
+  try {
+    const data = await api("POST", "/api/audit", { project_id: pid || null, url });
+    document.getElementById("auditResult").innerHTML = auditReportHtml(data);
+    toast("Audit saved. Score " + data.score + "/100");
+  } catch (e) { toast(e.message, true); }
+  btn.disabled = false; btn.textContent = "Run audit";
+}
+function auditReportHtml(a) {
+  const c = a.checks || {};
+  const color = a.score >= 80 ? "#16a34a" : (a.score >= 55 ? "#d97706" : "#dc2626");
+  const byCat = {};
+  (a.issues || []).forEach(i => { (byCat[i.category] = byCat[i.category] || []).push(i); });
+  const issuesHtml = Object.keys(byCat).length ? Object.entries(byCat).map(([cat, items]) =>
+    `<h3 style="margin:16px 0 8px">${esc(cat)} issues (${items.length})</h3>` +
+    items.map(i => `<div class="issue ${esc(i.severity)}">
+      <div class="t">${badge(i.severity)} ${esc(i.title)}</div>
+      <div class="d">${esc(i.detail)}</div>
+      <div class="f">Fix: ${esc(i.fix)}</div></div>`).join("")).join("")
+    : '<p class="empty">No issues found. Great job.</p>';
+  return `<div class="grid2">
+      <div><div class="score" style="color:${color}">${a.score}<span style="font-size:18px;color:#6b7280">/100</span></div>
+        <p class="note">${esc(a.url)}<br>${(a.issues || []).length} issue(s) found</p>
+        <div class="toolbar" style="margin-top:14px">
+          <select id="auditAssignee"><option value="">Assign tasks to...</option>${teamOptions("")}</select>
+          <button class="btn" onclick="createTasksFromAudit(${a.id})">Create tasks from issues</button>
+        </div></div>
+      <div><dl class="kv">
+        <dt>HTTP status</dt><dd>${esc(c.http_status)} ${c.https ? "(HTTPS)" : "(not HTTPS)"}</dd>
+        <dt>Title (${esc(c.title_length)} chars)</dt><dd>${esc(c.title || "-")}</dd>
+        <dt>Meta description (${esc(c.meta_description_length)} chars)</dt><dd>${esc(c.meta_description || "-")}</dd>
+        <dt>H1 / H2</dt><dd>${esc(c.h1_count)} / ${esc(c.h2_count)} ${c.h1_text && c.h1_text.length ? "— " + esc(c.h1_text.join(" | ")) : ""}</dd>
+        <dt>Canonical</dt><dd>${esc(c.canonical || "-")}</dd>
+        <dt>Noindex</dt><dd>${c.noindex ? "YES - page blocked" : "No"}</dd>
+        <dt>Schema JSON-LD</dt><dd>${esc(c.schema_jsonld_count)}</dd>
+        <dt>Images</dt><dd>${esc(c.images_total)} total, ${esc(c.images_missing_alt)} missing alt</dd>
+        <dt>Links</dt><dd>${esc(c.internal_links)} internal, ${esc(c.external_links)} external</dd>
+        <dt>Word count</dt><dd>${esc(c.word_count)}</dd>
+        <dt>robots.txt</dt><dd>HTTP ${esc(c.robots_txt_status)}${c.robots_txt_has_sitemap ? ", sitemap declared" : ""}</dd>
+        <dt>sitemap.xml</dt><dd>HTTP ${esc(c.sitemap_status)}, ${esc(c.sitemap_url_count)} URLs</dd>
+        <dt>llms.txt</dt><dd>HTTP ${esc(c.llms_txt_status)}</dd>
+      </dl></div>
+    </div>${issuesHtml}`;
+}
+async function viewAudit(id) {
+  setViewSilent("audits");
+  const view = document.getElementById("view");
+  view.innerHTML = '<p class="note">Loading audit...</p>';
+  const a = await api("GET", "/api/audits/" + id);
+  view.innerHTML = pageHead("Audit report", a.url + "  ·  " + a.created_at) +
+    `<div class="toolbar"><button class="btn secondary" onclick="setView('audits')">&larr; All audits</button></div>
+     <div class="panel">${auditReportHtml(a)}</div>`;
+}
+function setViewSilent(v) {
+  currentView = v;
+  document.querySelectorAll("#nav button").forEach(b =>
+    b.classList.toggle("active", b.dataset.view === v));
+}
+async function createTasksFromAudit(id) {
+  const sel = document.getElementById("auditAssignee");
+  try {
+    const data = await api("POST", "/api/audits/" + id + "/create-tasks",
+      { assignee_id: sel ? sel.value || null : null });
+    toast(data.created + " task(s) created. See Tasks page.");
+  } catch (e) { toast(e.message, true); }
+}
+
+// ------------------------------------------------------------- Keywords
+const KEYWORD_FIELDS = [
+  { name: "keyword", label: "Keyword", required: true },
+  { name: "project_id", label: "Project", type: "project" },
+  { name: "volume", label: "Search volume", type: "number" },
+  { name: "difficulty", label: "Difficulty / competition" },
+  { name: "position", label: "Current position" },
+  { name: "target_url", label: "Target URL" },
+  { name: "cluster", label: "Cluster / topic" }
+];
+let keywordProject = "";
+async function renderKeywords(view) {
+  const qs = keywordProject ? "?project_id=" + keywordProject : "";
+  const keywords = await api("GET", "/api/keywords" + qs);
+  const rows = keywords.length ? keywords.map(k =>
+    `<tr><td><strong>${esc(k.keyword)}</strong></td><td>${esc(k.project_name || "-")}</td>
+     <td>${k.volume}</td><td>${esc(k.difficulty || "-")}</td><td>${esc(k.position || "-")}</td>
+     <td>${esc(k.cluster || "-")}</td><td>${esc(k.target_url || "-")}</td>
+     <td><button class="btn secondary small" onclick="editKeyword(${k.id})">Edit</button>
+         <button class="btn danger small" onclick="confirmDelete('/api/keywords/${k.id}','this keyword',render)">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="8" class="empty">No keywords yet. Add manually or import a CSV below.</td></tr>';
+  view.innerHTML = pageHead("Keywords",
+    "Keyword research data. Import CSV from Google Keyword Planner or Semrush, or add manually.") +
+    `<div class="panel"><div class="toolbar">
+       <button class="btn" onclick="addKeyword()">+ Add keyword</button>
+       <select onchange="keywordProject=this.value;render()"><option value="">All projects</option>${projectOptions(keywordProject)}</select>
+     </div>
+     <table><tr><th>Keyword</th><th>Project</th><th>Volume</th><th>Difficulty</th><th>Position</th><th>Cluster</th><th>Target URL</th><th>Actions</th></tr>
+     ${rows}</table></div>
+     <div class="panel"><h3>Import keywords from CSV</h3>
+       <p class="note" style="margin-bottom:12px">Export CSV from Google Keyword Planner (Google Ads &rarr; Tools &rarr;
+       Keyword Planner &rarr; Download) or Semrush, then choose the file here. Columns like Keyword,
+       Avg. monthly searches / Search Volume, Competition / Difficulty are read automatically.</p>
+       <div class="toolbar">
+         <select id="kwImportProject"><option value="">— Select project —</option>${projectOptions(keywordProject)}</select>
+         <input type="file" id="kwFile" accept=".csv,text/csv" onchange="loadCsvFile(this,'kwCsv')">
+       </div>
+       <textarea id="kwCsv" placeholder="...or paste CSV text here:&#10;Keyword,Avg. monthly searches,Competition&#10;web design company,8100,Medium"></textarea>
+       <div style="margin-top:10px"><button class="btn" onclick="importKeywords()">Import keywords</button></div>
+       <p class="note" style="margin-top:12px"><strong>Keyword Planner API:</strong> API not connected yet - use CSV import.
+       Direct API needs a Google Ads developer token (add it in Settings, Phase 2).</p>
+     </div>`;
+}
+function loadCsvFile(input, textareaId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { document.getElementById(textareaId).value = reader.result; };
+  reader.readAsText(file);
+}
+async function importKeywords() {
+  const csvText = document.getElementById("kwCsv").value.trim();
+  if (!csvText) { toast("Choose a CSV file or paste CSV text first", true); return; }
+  try {
+    const data = await api("POST", "/api/keywords/import", {
+      project_id: document.getElementById("kwImportProject").value || null, csv_text: csvText });
+    toast(data.added + " keyword(s) imported, " + data.skipped + " skipped"); render();
+  } catch (e) { toast(e.message, true); }
+}
+function addKeyword() {
+  openForm("Add keyword", KEYWORD_FIELDS, { project_id: keywordProject }, async data => {
+    await api("POST", "/api/keywords", data); toast("Keyword added"); render();
+  });
+}
+async function editKeyword(id) {
+  const k = await api("GET", "/api/keywords/" + id);
+  openForm("Edit keyword", KEYWORD_FIELDS, k, async data => {
+    await api("PUT", "/api/keywords/" + id, data); toast("Keyword updated"); render();
+  });
+}
+
+// ------------------------------------------------------------ Backlinks
+const BACKLINK_FIELDS = [
+  { name: "source_url", label: "Source URL (page linking to you)", required: true },
+  { name: "project_id", label: "Project", type: "project" },
+  { name: "target_url", label: "Target URL (your page)" },
+  { name: "anchor", label: "Anchor text" },
+  { name: "type", label: "Type", type: "select",
+    options: ["Guest Post", "Profile", "Directory", "Web 2.0", "Social", "Forum", "PBN", "Other"] },
+  { name: "status", label: "Status", type: "select", options: ["Live", "Pending", "Removed"] },
+  { name: "indexed", label: "Indexed", type: "select", options: ["Yes", "No", "Unknown"] },
+  { name: "date_added", label: "Date added", type: "date" }
+];
+let backlinkProject = "";
+async function renderBacklinks(view) {
+  const qs = backlinkProject ? "?project_id=" + backlinkProject : "";
+  const links = await api("GET", "/api/backlinks" + qs);
+  const rows = links.length ? links.map(b =>
+    `<tr><td><a href="${esc(b.source_url)}" target="_blank" rel="noopener">${esc(b.source_url)}</a>
+       ${b.last_check ? `<div class="note">Last check: ${esc(b.last_check)}</div>` : ""}</td>
+     <td>${esc(b.project_name || "-")}</td><td>${esc(b.anchor || "-")}</td>
+     <td>${esc(b.type)}</td><td>${badge(b.status)}</td><td>${esc(b.indexed)}</td>
+     <td>${esc(b.date_added || "-")}</td>
+     <td><button class="btn secondary small" onclick="checkBacklink(${b.id})">Check link</button>
+         <button class="btn secondary small" onclick="editBacklink(${b.id})">Edit</button>
+         <button class="btn danger small" onclick="confirmDelete('/api/backlinks/${b.id}','this backlink',render)">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="8" class="empty">No backlinks yet. Add manually or import a CSV below.</td></tr>';
+  view.innerHTML = pageHead("Backlinks", "Off-page work tracker. Use Check link to verify a backlink is still live.") +
+    `<div class="panel"><div class="toolbar">
+       <button class="btn" onclick="addBacklink()">+ Add backlink</button>
+       <select onchange="backlinkProject=this.value;render()"><option value="">All projects</option>${projectOptions(backlinkProject)}</select>
+     </div>
+     <table><tr><th>Source URL</th><th>Project</th><th>Anchor</th><th>Type</th><th>Status</th><th>Indexed</th><th>Date</th><th>Actions</th></tr>
+     ${rows}</table></div>
+     <div class="panel"><h3>Import backlinks from CSV</h3>
+       <div class="toolbar">
+         <select id="blImportProject"><option value="">— Select project —</option>${projectOptions(backlinkProject)}</select>
+         <input type="file" accept=".csv,text/csv" onchange="loadCsvFile(this,'blCsv')">
+       </div>
+       <textarea id="blCsv" placeholder="Source URL,Target URL,Anchor,Type,Status&#10;https://example.com/post,https://yoursite.com,web design,Guest Post,Live"></textarea>
+       <div style="margin-top:10px"><button class="btn" onclick="importBacklinks()">Import backlinks</button></div>
+     </div>`;
+}
+async function importBacklinks() {
+  const csvText = document.getElementById("blCsv").value.trim();
+  if (!csvText) { toast("Choose a CSV file or paste CSV text first", true); return; }
+  try {
+    const data = await api("POST", "/api/backlinks/import", {
+      project_id: document.getElementById("blImportProject").value || null, csv_text: csvText });
+    toast(data.added + " backlink(s) imported, " + data.skipped + " skipped"); render();
+  } catch (e) { toast(e.message, true); }
+}
+async function checkBacklink(id) {
+  toast("Checking link... please wait");
+  try {
+    const data = await api("POST", "/api/backlinks/" + id + "/check", {});
+    toast(data.result, !data.found); render();
+  } catch (e) { toast(e.message, true); }
+}
+function addBacklink() {
+  openForm("Add backlink", BACKLINK_FIELDS,
+    { project_id: backlinkProject, type: "Guest Post", status: "Pending", indexed: "Unknown",
+      date_added: new Date().toISOString().slice(0, 10) },
+    async data => { await api("POST", "/api/backlinks", data); toast("Backlink added"); render(); });
+}
+async function editBacklink(id) {
+  const b = await api("GET", "/api/backlinks/" + id);
+  openForm("Edit backlink", BACKLINK_FIELDS, b, async data => {
+    await api("PUT", "/api/backlinks/" + id, data); toast("Backlink updated"); render();
+  });
+}
+// -------------------------------------------------------------- Content
+const CONTENT_FIELDS = [
+  { name: "title", label: "Content title", required: true },
+  { name: "project_id", label: "Project", type: "project" },
+  { name: "keyword", label: "Target keyword" },
+  { name: "assignee_id", label: "Writer / assignee", type: "team" },
+  { name: "status", label: "Status", type: "select",
+    options: ["Idea", "Writing", "Review", "Published"] },
+  { name: "publish_date", label: "Publish date", type: "date" },
+  { name: "url", label: "Published URL" }
+];
+let contentProject = "";
+async function renderContent(view) {
+  const qs = contentProject ? "?project_id=" + contentProject : "";
+  const items = await api("GET", "/api/content" + qs);
+  const rows = items.length ? items.map(c =>
+    `<tr><td><strong>${esc(c.title)}</strong>${c.url ? `<div class="note"><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a></div>` : ""}</td>
+     <td>${esc(c.project_name || "-")}</td><td>${esc(c.keyword || "-")}</td>
+     <td>${esc(c.assignee_name || "-")}</td><td>${badge(c.status)}</td>
+     <td>${esc(c.publish_date || "-")}</td>
+     <td><button class="btn secondary small" onclick="editContent(${c.id})">Edit</button>
+         <button class="btn danger small" onclick="confirmDelete('/api/content/${c.id}','this content item',render)">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="7" class="empty">No content planned yet. Click "Add content".</td></tr>';
+  view.innerHTML = pageHead("Content Calendar", "Blog and page content from idea to published.") +
+    `<div class="panel"><div class="toolbar">
+       <button class="btn" onclick="addContent()">+ Add content</button>
+       <select onchange="contentProject=this.value;render()"><option value="">All projects</option>${projectOptions(contentProject)}</select>
+     </div>
+     <table><tr><th>Title</th><th>Project</th><th>Keyword</th><th>Writer</th><th>Status</th><th>Publish date</th><th>Actions</th></tr>
+     ${rows}</table></div>`;
+}
+function addContent() {
+  openForm("Add content", CONTENT_FIELDS, { project_id: contentProject, status: "Idea" },
+    async data => { await api("POST", "/api/content", data); toast("Content added"); render(); });
+}
+async function editContent(id) {
+  const c = await api("GET", "/api/content/" + id);
+  openForm("Edit content", CONTENT_FIELDS, c, async data => {
+    await api("PUT", "/api/content/" + id, data); toast("Content updated"); render();
+  });
+}
+
+// -------------------------------------------------------------- Reports
+async function renderReports(view) {
+  const reports = await api("GET", "/api/reports");
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  const rows = reports.length ? reports.map(r => {
+    const s = r.auto_stats || {};
+    return `<tr><td><strong>${esc(r.month)}</strong></td><td>${esc(r.project_name || "-")}</td>
+     <td>${r.gsc_clicks}</td><td>${r.gsc_impressions}</td><td>${esc(r.gsc_avg_position || "-")}</td>
+     <td>${r.ga4_users}</td><td>${r.ga4_sessions}</td><td>${r.keywords_top10}</td>
+     <td>${r.backlinks_new}</td><td>${s.tasks_done || 0}</td><td>${s.content_published || 0}</td>
+     <td><a href="/api/reports/${r.id}/export"><button class="btn secondary small">Export / Print</button></a>
+         <button class="btn danger small" onclick="confirmDelete('/api/reports/${r.id}','this report',render)">Delete</button></td></tr>`;
+  }).join("")
+    : '<tr><td colspan="12" class="empty">No monthly reports yet. Create the first one above.</td></tr>';
+  const numField = (id, label) =>
+    `<div class="field"><label>${label}</label><input id="${id}" type="number" value="0"></div>`;
+  view.innerHTML = pageHead("Monthly Reports",
+    "Enter GSC and GA4 numbers for the month. Tasks done, audits, content and backlinks are counted automatically from the CRM.") +
+    `<div class="panel"><h3>Create monthly report</h3>
+       <div class="grid2">
+         <div>
+           <div class="field"><label>Project</label>
+             <select id="repProject"><option value="">— Select project —</option>${projectOptions("")}</select></div>
+           <div class="field"><label>Month</label><input id="repMonth" type="month" value="${thisMonth}"></div>
+           ${numField("repClicks", "GSC clicks")}
+           ${numField("repImpressions", "GSC impressions")}
+           <div class="field"><label>GSC average position</label><input id="repPosition" placeholder="e.g. 14.5"></div>
+         </div>
+         <div>
+           ${numField("repUsers", "GA4 users")}
+           ${numField("repSessions", "GA4 sessions")}
+           ${numField("repConversions", "GA4 conversions")}
+           ${numField("repTop10", "Keywords in Top 10")}
+           ${numField("repBacklinks", "New backlinks (0 = auto-count from CRM)")}
+         </div>
+       </div>
+       <div class="field"><label>Notes for client</label>
+         <textarea id="repNotes" placeholder="Work done this month, next month plan..."></textarea></div>
+       <button class="btn" onclick="createReport()">Generate &amp; save report</button>
+       <p class="note" style="margin-top:10px"><strong>GSC / GA4 API:</strong> API not connected yet - enter numbers
+       manually from Search Console and Analytics. Direct API (OAuth / service account) is Phase 2.</p>
+     </div>
+     <div class="panel"><h3>Saved reports</h3>
+       <table><tr><th>Month</th><th>Project</th><th>Clicks</th><th>Impressions</th><th>Avg pos</th>
+       <th>Users</th><th>Sessions</th><th>Top 10 kw</th><th>New links</th><th>Tasks done</th>
+       <th>Content pub.</th><th>Actions</th></tr>${rows}</table></div>`;
+}
+async function createReport() {
+  const val = id => document.getElementById(id).value;
+  try {
+    await api("POST", "/api/reports", {
+      project_id: val("repProject") || null, month: val("repMonth"),
+      gsc_clicks: val("repClicks"), gsc_impressions: val("repImpressions"),
+      gsc_avg_position: val("repPosition"), ga4_users: val("repUsers"),
+      ga4_sessions: val("repSessions"), ga4_conversions: val("repConversions"),
+      keywords_top10: val("repTop10"), backlinks_new: val("repBacklinks"),
+      notes: val("repNotes")
+    });
+    toast("Monthly report saved"); render();
+  } catch (e) { toast(e.message, true); }
+}
+
+// ------------------------------------------------------------- Settings
+async function renderSettings(view) {
+  const s = await api("GET", "/api/settings");
+  const keyField = (id, label, hint) =>
+    `<div class="field"><label>${label} ${s[id + "_set"] ? badge("Saved") : badge("Not set")}</label>
+       <input id="set_${id}" type="password" placeholder="${esc(s[id] || "Paste key here")}" autocomplete="off">
+       <p class="note">${hint}</p></div>`;
+  view.innerHTML = pageHead("Settings", "API keys are saved only in this PC's database (seo_crm.db). Never share them in chat.") +
+    `<div class="grid2">
+      <div class="panel"><h3>API keys</h3>
+        ${keyField("pagespeed_api_key", "PageSpeed Insights API key",
+          "Free from Google Cloud Console. Used by the speed test below.")}
+        ${keyField("ahrefs_api_key", "Ahrefs API key",
+          "For backlink/keyword data. Free Ahrefs plan has very limited API data.")}
+        ${keyField("google_ads_developer_token", "Google Ads developer token (Keyword Planner)",
+          "Keyword Planner API = Google Ads API. Needs token approval from Google.")}
+        ${keyField("google_ads_customer_id", "Google Ads customer ID",
+          "Format: 123-456-7890")}
+        <button class="btn" onclick="saveSettings()">Save API keys</button>
+        <p class="note" style="margin-top:12px"><strong>Keyword Planner:</strong> API not connected yet - use CSV import on the Keywords page.<br>
+        <strong>GSC / GA4:</strong> API not connected yet - enter numbers manually in Monthly Reports.
+        OAuth / service-account setup is Phase 2.</p>
+      </div>
+      <div>
+        <div class="panel"><h3>PageSpeed test</h3>
+          <div class="toolbar">
+            <select id="psProject" onchange="psUrlFromProject(this.value)">
+              <option value="">— Select project —</option>${projectOptions("")}</select>
+            <input id="psUrl" placeholder="https://example.com" style="flex:1;min-width:200px">
+            <button class="btn" id="psBtn" onclick="runPageSpeed()">Test speed</button>
+          </div>
+          <div id="psResult"><p class="note">Runs Google PageSpeed (mobile) for the website and shows the performance score.</p></div>
+        </div>
+        <div class="panel"><h3>Backup &amp; export</h3>
+          <p class="note" style="margin-bottom:12px">Backup = copy of the full database file (seo_crm.db).
+          Keep a copy in Google Drive or USB every week.</p>
+          <div class="toolbar">
+            <a href="/api/backup"><button class="btn">Download database backup</button></a>
+            <a href="/api/export/projects.csv"><button class="btn secondary">Projects CSV</button></a>
+            <a href="/api/export/tasks.csv"><button class="btn secondary">Tasks CSV</button></a>
+          </div>
+        </div>
+        <div class="panel"><h3>Auto-update (zip khatam)</h3>
+          <p class="note" style="margin-bottom:12px">Current version:
+          <strong>${esc(s.app_version || "-")}</strong><br>
+          Update file online rakhi jayegi (hosting / GitHub par). Us ka
+          <strong>Update Manifest URL</strong> yahan <strong>ek dafa</strong>
+          daal kar save kar dein. Phir har nayi change ke liye bas
+          <strong>Check for Update</strong> dabayein, zip bar bar download
+          nahi karni paregi. Update mein aap ka data (seo_crm.db) touch
+          nahi hota.</p>
+          <div class="field"><label>Update Manifest URL</label>
+            <input id="set_update_manifest_url" type="url"
+              placeholder="https://example.com/seo-crm/update-manifest.json"
+              value="${esc(s.update_manifest_url || "")}"></div>
+          <div class="toolbar">
+            <button class="btn secondary" onclick="saveUpdateUrl()">Save URL</button>
+            <button class="btn secondary" onclick="checkUpdate('updateResult')">Check for Update</button>
+            <button class="btn" id="applyUpdateBtn" style="display:none" onclick="applyUpdate('updateResult')">Update lagao</button>
+          </div>
+          <div id="updateResult" style="margin-top:10px"></div>
+        </div>
+        <div class="panel"><h3>About this CRM</h3>
+          <p class="note">Version <strong>${esc(s.app_version || "-")}</strong>.
+          Runs only on this PC at <strong>http://localhost:8787</strong>.<br>
+          PC band = CRM band. Data file: <strong>seo_crm.db</strong> in the CRM folder.<br>
+          To start again: double-click <strong>START-CRM.bat</strong>.</p>
+        </div>
+      </div>
+    </div>`;
+}
+async function saveSettings() {
+  const body = {};
+  ["pagespeed_api_key", "ahrefs_api_key", "google_ads_developer_token",
+   "google_ads_customer_id"].forEach(k => {
+    const v = document.getElementById("set_" + k).value.trim();
+    if (v) body[k] = v;
+  });
+  if (!Object.keys(body).length) { toast("Paste a key first, then save", true); return; }
+  try { await api("PUT", "/api/settings", body); toast("API keys saved"); render(); }
+  catch (e) { toast(e.message, true); }
+}
+function psUrlFromProject(pid) {
+  const p = cache.projects.find(x => String(x.id) === String(pid));
+  if (p && p.website) document.getElementById("psUrl").value = p.website;
+}
+async function runPageSpeed() {
+  const url = document.getElementById("psUrl").value.trim();
+  if (!url) { toast("Enter a website URL first", true); return; }
+  const btn = document.getElementById("psBtn");
+  btn.disabled = true; btn.textContent = "Testing... (30-60 sec)";
+  try {
+    const d = await api("POST", "/api/settings/pagespeed-test", { url });
+    const color = d.performance_score >= 90 ? "#16a34a" :
+      (d.performance_score >= 50 ? "#d97706" : "#dc2626");
+    document.getElementById("psResult").innerHTML =
+      `<div class="score" style="color:${color}">${d.performance_score}<span style="font-size:18px;color:#6b7280">/100 mobile performance</span></div>
+       <dl class="kv" style="margin-top:10px">
+         <dt>Largest Contentful Paint</dt><dd>${esc(d.lcp)}</dd>
+         <dt>Cumulative Layout Shift</dt><dd>${esc(d.cls)}</dd>
+         <dt>Total Blocking Time</dt><dd>${esc(d.tbt)}</dd>
+         <dt>Speed Index</dt><dd>${esc(d.speed_index)}</dd></dl>`;
+  } catch (e) {
+    document.getElementById("psResult").innerHTML =
+      `<p class="note" style="color:#b91c1c">${esc(e.message)}</p>`;
+  }
+  btn.disabled = false; btn.textContent = "Test speed";
+}
+
+// ------------------------------------------------------------- auto-update
+async function saveUpdateUrl() {
+  const url = document.getElementById("set_update_manifest_url").value.trim();
+  try {
+    await api("PUT", "/api/settings", { update_manifest_url: url });
+    toast(url ? "Update Manifest URL saved" : "Update Manifest URL cleared");
+  } catch (e) { toast(e.message, true); }
+}
+function showUpdateResult(elId, html, isErr) {
+  const el = document.getElementById(elId);
+  if (el) el.innerHTML = `<p class="note" style="margin-top:8px;${isErr ? "color:#b91c1c" : ""}">${html}</p>`;
+}
+async function checkUpdate(elId) {
+  showUpdateResult(elId, "Update check ho raha hai...");
+  try {
+    const d = await api("GET", "/api/update/check");
+    let html = esc(d.message);
+    if (d.update_available && d.notes) html += "<br><strong>Changes:</strong> " + esc(d.notes);
+    showUpdateResult(elId, html);
+    ["applyUpdateBtn", "dashApplyBtn"].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.style.display = d.update_available ? "" : "none";
+    });
+  } catch (e) { showUpdateResult(elId, esc(e.message), true); }
+}
+async function applyUpdate(elId) {
+  if (!confirm("Update lagayein? Aap ka data (projects, tasks, reports) safe rahega. Update ke baad CRM band karke START-CRM.bat dobara chalana hoga.")) return;
+  showUpdateResult(elId, "Update download ho raha hai...");
+  try {
+    const d = await api("POST", "/api/update/apply", {});
+    showUpdateResult(elId, "<strong>" + esc(d.message) + "</strong>");
+    ["applyUpdateBtn", "dashApplyBtn"].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.style.display = "none";
+    });
+    toast(d.updated ? "Update lag gaya, CRM restart karein" : d.message);
+  } catch (e) { showUpdateResult(elId, esc(e.message), true); }
+}
+async function loadAppVersion() {
+  try {
+    const s = await api("GET", "/api/settings");
+    const el = document.getElementById("appVersion");
+    if (el && s.app_version) el.textContent = "Version " + s.app_version;
+  } catch (e) { /* sidebar version is optional */ }
+}
+
+// ----------------------------------------------------------------- init
+document.querySelectorAll("#nav button").forEach(b =>
+  b.classList.toggle("active", b.dataset.view === "dashboard"));
+loadAppVersion();
+render();
+</script>
+</body>
+</html>
