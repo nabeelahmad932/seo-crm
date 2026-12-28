@@ -629,7 +629,40 @@ function auditReportHtml(a) {
       <div class="d">${esc(i.detail)}</div>
       <div class="f">Fix: ${esc(i.fix)}</div></div>`).join("")).join("")
     : '<p class="empty">No issues found. Great job.</p>';
-  return `<div class="grid2">
+  const psRaw = (c.pagespeed_score && typeof c.pagespeed_score === "object") ? c.pagespeed_score : null;
+  const ps = psRaw && psRaw.mobile ? psRaw.mobile : psRaw;
+  const psDesk = psRaw && psRaw.desktop ? psRaw.desktop : null;
+  const circle = (val, label) => {
+    const n = (typeof val === "number") ? val : null;
+    const col = n === null ? "#9ca3af" : (n >= 90 ? "#0cce6b" : (n >= 50 ? "#ffa400" : "#ff4e42"));
+    const pct = n === null ? 0 : n;
+    return `<div style="text-align:center;min-width:110px">
+      <div style="width:92px;height:92px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:${col};background:conic-gradient(${col} ${pct * 3.6}deg, #e5e7eb 0deg);position:relative">
+        <div style="width:76px;height:76px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center">${n === null ? "-" : n}</div>
+      </div><div style="margin-top:8px;font-size:14px;color:#374151">${label}</div></div>`;
+  };
+  const psiHtml = `<div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:22px;margin-bottom:16px">
+      <h3 style="margin:0 0 4px;font-size:20px">PageSpeed Insights Report</h3>
+      <p class="note" style="margin:0 0 18px">${esc(a.url)} &middot; Mobile + Desktop &middot; Source: pagespeed.web.dev</p><h4 style="text-align:center;margin:0 0 12px">Mobile</h4>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
+        ${circle(ps ? ps.performance : a.score, "Performance")}
+        ${circle(ps ? ps.accessibility : null, "Accessibility")}
+        ${circle(ps ? ps.best_practices : null, "Best Practices")}
+        ${circle(ps ? ps.seo : a.score, "SEO")}
+      </div>
+      ${psDesk ? `<h4 style="text-align:center;margin:22px 0 12px">Desktop</h4>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
+        ${circle(psDesk.performance, "Performance")}
+        ${circle(psDesk.accessibility, "Accessibility")}
+        ${circle(psDesk.best_practices, "Best Practices")}
+        ${circle(psDesk.seo, "SEO")}
+      </div>` : ""}
+      ${ps ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px">
+        ${[["First Contentful Paint", ps.fcp], ["Largest Contentful Paint", ps.lcp], ["Total Blocking Time", ps.tbt], ["Cumulative Layout Shift", ps.cls], ["Speed Index", ps.speed_index]].map(m =>
+          `<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px"><div style="font-size:12px;color:#6b7280">${m[0]}</div><div style="font-size:20px;font-weight:700">${esc(m[1])}</div></div>`).join("")}
+      </div>` : `<p class="note" style="text-align:center;margin-top:16px">PageSpeed API key Settings mein lagao, phir ye 4 score aur metrics pagespeed.web.dev se live ayenge.</p>`}
+    </div>`;
+  return `${psiHtml}<div class="grid2">
       <div><div class="score" style="color:${color}">${a.score}<span style="font-size:18px;color:#6b7280">/100</span></div>
         <p class="note">${esc(a.url)}<br>${(a.issues || []).length} issue(s) found</p>
         <div class="toolbar" style="margin-top:14px">
@@ -651,7 +684,7 @@ function auditReportHtml(a) {
         <dt>robots.txt</dt><dd>HTTP ${esc(c.robots_txt_status)}${c.robots_txt_has_sitemap ? ", sitemap declared" : ""}</dd>
         <dt>sitemap.xml</dt><dd>HTTP ${esc(c.sitemap_status)}, ${esc(c.sitemap_url_count)} URLs</dd>
         <dt>llms.txt</dt><dd>HTTP ${esc(c.llms_txt_status)}</dd>
-        <dt>PageSpeed (mobile)</dt><dd>${esc(c.pagespeed_score ?? "-")}</dd>
+        <dt>PageSpeed (mobile)</dt><dd>${esc(ps ? ps.performance : (c.pagespeed_score ?? "-"))}</dd>
         <dt>Open PageRank</dt><dd>${esc(c.open_pagerank ?? "-")}</dd>
       </dl></div>
     </div>${issuesHtml}`;

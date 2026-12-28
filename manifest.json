@@ -1,14 +1,14 @@
 {
-  "version": "1.8.0",
-  "notes": "All audit tools tick select. Audit Now = CRM PDF report + selected tools open with site.",
+  "version": "2.0.0",
+  "notes": "PageSpeed report Mobile + Desktop dono.",
   "files": {
     "app.py": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/app.py",
-      "sha256": "d6470b567fbf1fc0bba488549721c471f0b8edaf9a1a4798f37cefe5f10abfeb"
+      "sha256": "d1376d746e15aaf8e24195d8406fef48b606437d3f186cdaa5b19ba58dde8904"
     },
     "index.html": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/index.html",
-      "sha256": "0c759333971fa697ce677fca8e600c37f6b429894c8a34a570a33cf17b841dd2"
+      "sha256": "442e5fc65f0a18dca9d7755644e54700bebe54b22ddba0383322b76d4c93adc2"
     },
     "README.txt": {
       "url": "https://raw.githubusercontent.com/nabeelahmad932/seo-crm/main/README.txt",

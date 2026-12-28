@@ -26,7 +26,7 @@ DB_PATH = os.path.join(BASE_DIR, "seo_crm.db")
 INDEX_PATH = os.path.join(BASE_DIR, "index.html")
 HOST = "127.0.0.1"
 PORT = 8787
-APP_VERSION = "1.8.0"
+APP_VERSION = "2.0.0"
 USER_AGENT = "Mozilla/5.0 (compatible; SEO-CRM-Audit/1.0)"
 # Auto-update may ONLY replace these files. seo_crm.db (all user data)
 # is never touched by an update.
@@ -1045,16 +1045,33 @@ class Handler(BaseHTTPRequestHandler):
         key = self.get_setting(conn, "pagespeed_api_key")
         if not key:
             return "API key not set (Settings)"
-        try:
+        def fetch(strategy):
             api_url = ("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?"
                        + urllib.parse.urlencode({"url": url, "key": key,
-                                                 "strategy": "mobile",
-                                                 "category": "performance"}))
+                                                 "strategy": strategy})
+                       + "&category=performance&category=accessibility"
+                         "&category=best-practices&category=seo")
             req = urllib.request.Request(api_url, headers={"User-Agent": "SEO-CRM"})
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=90) as resp:
                 data = json.loads(resp.read().decode("utf-8", "ignore"))
-            score = data["lighthouseResult"]["categories"]["performance"]["score"]
-            return int(round(score * 100))
+            cats = data["lighthouseResult"]["categories"]
+            audits = data["lighthouseResult"].get("audits", {})
+            def sc(name):
+                v = (cats.get(name) or {}).get("score")
+                return int(round(v * 100)) if v is not None else "-"
+            def metric(name):
+                return (audits.get(name) or {}).get("displayValue", "-")
+            return {"performance": sc("performance"),
+                    "accessibility": sc("accessibility"),
+                    "best_practices": sc("best-practices"),
+                    "seo": sc("seo"),
+                    "fcp": metric("first-contentful-paint"),
+                    "lcp": metric("largest-contentful-paint"),
+                    "tbt": metric("total-blocking-time"),
+                    "cls": metric("cumulative-layout-shift"),
+                    "speed_index": metric("speed-index")}
+        try:
+            return {"mobile": fetch("mobile"), "desktop": fetch("desktop")}
         except Exception as exc:
             return "PageSpeed error: %s" % exc
 
